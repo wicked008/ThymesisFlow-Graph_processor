@@ -1,0 +1,21 @@
+#!/bin/bash
+
+# Create the directory
+mkdir -p build-debug
+cd build-debug
+
+# Adjust as needed
+cmake \
+  -DCMAKE_CXX_STANDARD=17 \
+  -DCMAKE_BUILD_TYPE=Debug \
+  -DARROW_DEPENDENCY_SOURCE=BUNDLED \
+  -DARROW_GRPC_USE_SHARED=OFF \
+  -DARROW_BUILD_TESTS=OFF \
+  -DARROW_OPTIONAL_INSTALL=ON \
+  -DARROW_PARQUET=OFF \
+  -DARROW_JEMALLOC=OFF \
+  -DARROW_THYMESISMALLOC=ON \
+  -DARROW_FLIGHT=OFF \
+  -DARROW_COMPUTE=ON \
+  -DARROW_THYMESISFLOW=OFF \
+  ..

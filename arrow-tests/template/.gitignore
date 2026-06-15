@@ -1,0 +1,7 @@
+build-debug/**
+
+# Keyvan
+build-release
+
+include
+lib

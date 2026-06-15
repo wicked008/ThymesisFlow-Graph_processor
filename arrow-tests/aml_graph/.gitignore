@@ -1,0 +1,11 @@
+build-debug/**
+
+#Keyvan
+build-*
+include
+lib
+LI-Small_Trans.csv
+*.csv
+# CLion
+.idea
+cmake-build-debug

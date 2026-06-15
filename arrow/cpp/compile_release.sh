@@ -1,0 +1,20 @@
+#!/bin/bash
+
+# Create the directory
+mkdir -p build-release
+cd build-release
+
+# Adjust as needed
+cmake \
+  -DCMAKE_BUILD_TYPE=Release\
+  -DARROW_DEPENDENCY_SOURCE=BUNDLED \
+  -DARROW_GRPC_USE_SHARED=OFF \
+  -DARROW_BUILD_TESTS=OFF \
+  -DARROW_OPTIONAL_INSTALL=ON \
+  -DARROW_PARQUET=OFF \
+  -DARROW_JEMALLOC=OFF \
+  -DARROW_THYMESISMALLOC=ON \
+  -DARROW_FLIGHT=OFF \
+  -DARROW_COMPUTE=ON \
+  -DARROW_THYMESISFLOW=OFF \
+  ..

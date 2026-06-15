@@ -1,0 +1,119 @@
+
+  //   // (Doc section: RunMain)
+  // // (Doc section: Create Tables)
+  // // Create a couple 32-bit integer arrays.
+  // arrow::Int32Builder int32builder;
+  // int32_t some_nums_raw[6] = {0, 1, 2, 3, 4, 5};
+  // ARROW_RETURN_NOT_OK(int32builder.AppendValues(some_nums_raw, 6));
+  // std::shared_ptr<arrow::Array> s_source;
+  // ARROW_ASSIGN_OR_RAISE(s_source, int32builder.Finish());
+
+  // arrow::ListBuilder list_builder(local_memory_pool.get(), std::make_shared<arrow::Int32Builder>(local_memory_pool.get()));
+  // arrow::Int32Builder* list_builder_partial = static_cast<arrow::Int32Builder*>(list_builder.value_builder());
+
+  // std::vector<int32_t> temp = {2, 3};
+
+  // ARROW_RETURN_NOT_OK(list_builder.Append());
+  // ARROW_RETURN_NOT_OK(list_builder_partial->AppendValues(temp.data(), 2));
+
+  // temp = {4};
+  // ARROW_RETURN_NOT_OK(list_builder.Append());
+  // ARROW_RETURN_NOT_OK(list_builder_partial->AppendValues(temp.data(), 1));
+  // temp = {4};
+  // ARROW_RETURN_NOT_OK(list_builder.Append());
+  // ARROW_RETURN_NOT_OK(list_builder_partial->AppendValues(temp.data(), 1));
+  // temp = {4, 5};
+  // ARROW_RETURN_NOT_OK(list_builder.Append());
+  // ARROW_RETURN_NOT_OK(list_builder_partial->AppendValues(temp.data(), 2));
+  // temp.clear();
+  // ARROW_RETURN_NOT_OK(list_builder.Append());
+  // // ARROW_RETURN_NOT_OK(list_builder_partial->AppendValues(temp, 3));
+  // // temp = {1, 2, 3};
+  // ARROW_RETURN_NOT_OK(list_builder.Append());
+  // // ARROW_RETURN_NOT_OK(list_builder_partial->AppendValues(temp, 3));
+  
+  // std::shared_ptr<arrow::Array> s_target;
+  // ARROW_RETURN_NOT_OK(list_builder.Finish(&s_target));
+
+
+  // temp = {0, 2, 3};
+  // ARROW_RETURN_NOT_OK(list_builder.Append());
+  // ARROW_RETURN_NOT_OK(list_builder_partial->AppendValues(temp.data(), 3));
+
+  // temp = {1};
+  // ARROW_RETURN_NOT_OK(list_builder.Append());
+  // ARROW_RETURN_NOT_OK(list_builder_partial->AppendValues(temp.data(), 1));
+  // temp = {4};
+  // ARROW_RETURN_NOT_OK(list_builder.Append());
+  // ARROW_RETURN_NOT_OK(list_builder_partial->AppendValues(temp.data(), 1));
+  // temp = {6, 7};
+  // ARROW_RETURN_NOT_OK(list_builder.Append());
+  // ARROW_RETURN_NOT_OK(list_builder_partial->AppendValues(temp.data(), 2));
+  // temp.clear();
+  // ARROW_RETURN_NOT_OK(list_builder.Append());
+  // // ARROW_RETURN_NOT_OK(list_builder_partial->AppendValues(temp, 3));
+  // // temp = {1, 2, 3};
+  // ARROW_RETURN_NOT_OK(list_builder.Append());
+  // // ARROW_RETURN_NOT_OK(list_builder_partial->AppendValues(temp, 3));
+  
+  // std::shared_ptr<arrow::Array> s_time;
+  // ARROW_RETURN_NOT_OK(list_builder.Finish(&s_time));
+  
+  // temp = {10, 20, 30};
+  // ARROW_RETURN_NOT_OK(list_builder.Append());
+  // ARROW_RETURN_NOT_OK(list_builder_partial->AppendValues(temp.data(), 3));
+
+  // temp = {40};
+  // ARROW_RETURN_NOT_OK(list_builder.Append());
+  // ARROW_RETURN_NOT_OK(list_builder_partial->AppendValues(temp.data(), 1));
+  // temp = {50};
+  // ARROW_RETURN_NOT_OK(list_builder.Append());
+  // ARROW_RETURN_NOT_OK(list_builder_partial->AppendValues(temp.data(), 1));
+  // temp = {80, 100};
+  // ARROW_RETURN_NOT_OK(list_builder.Append());
+  // ARROW_RETURN_NOT_OK(list_builder_partial->AppendValues(temp.data(), 2));
+  // temp.clear();
+  // ARROW_RETURN_NOT_OK(list_builder.Append());
+  // // ARROW_RETURN_NOT_OK(list_builder_partial->AppendValues(temp, 3));
+  // // temp = {1, 2, 3};
+  // ARROW_RETURN_NOT_OK(list_builder.Append());
+  // // ARROW_RETURN_NOT_OK(list_builder_partial->AppendValues(temp, 3));
+  
+  // std::shared_ptr<arrow::Array> s_amount;
+  // ARROW_RETURN_NOT_OK(list_builder.Finish(&s_amount));
+
+  // // Make a table out of our pair of arrays.
+  // std::shared_ptr<arrow::Field> vertex_source, vertex_target, time, amount;
+  // std::shared_ptr<arrow::Schema> schema;
+
+  // vertex_source = arrow::field("source vertex id", arrow::int32());
+  // time = arrow::field("Timestamp", arrow::list(arrow::int32()));
+  // vertex_target = arrow::field("Target vertex id", arrow::list(arrow::int32()));
+  // amount = arrow::field("Amount", arrow::list(arrow::int32()));
+
+
+  // schema = arrow::schema({vertex_source, time, vertex_target, amount});
+
+  // std::shared_ptr<arrow::Table> table;
+  // table = arrow::Table::Make(schema, {s_source, s_time, s_target, s_amount});
+  // (Doc section: Create Tables)
+
+  // std::cout << table->ToString();
+
+  // std::cout << "***\n" << table->GetColumnByName("Target vertex id")->ToString() << "\t" << table->column(3)->num_chunks() << std::endl;
+  
+  // auto list_array = std::static_pointer_cast<arrow::ListArray>(table->GetColumnByName("Target vertex id")->chunk(0));
+  // auto list_array_values = std::static_pointer_cast<arrow::Int32Array>(list_array->values());
+  // const int32_t* vector_t = list_array_values->raw_values();
+
+  // for(size_t i = 0; i < table->num_rows(); i++){
+  //   std::cout << "\nThis is vector in row " << i << " :" << std::endl;
+  //   const int32_t* begin = vector_t + list_array->value_offset(i);
+  //   const int32_t* end = vector_t + list_array->value_offset(i+1);
+  //   std::cout << list_array->value_offset(i) << "\t" << list_array->value_offset(i+1) << std::endl;
+  //   std::cout << end-begin << std::endl;
+  //   std::vector<int32_t> new_temp(begin, end);
+  //   for(auto j=0; j < (end - begin); j++){
+  //     std::cout << new_temp[j] << "\t";
+  //   }
+  // }
