@@ -111,8 +111,6 @@ class GraphManager
         int64_t latest_time;
         int64_t time_last_table_update;
         int64_t time_next_table_update;
-        vector<std::deque<std::pair<u_int64_t, int64_t>>> transaction_buffer;
-        vector<std::deque<std::pair<u_int64_t, int64_t>>> transaction_r_buffer;
 
         vector<std::pair<int64_t, int64_t>> time_range;
         vector<shared_ptr<arrow::Table>> arrow_graphs;
@@ -197,15 +195,10 @@ class GraphManager
         // Data/Graph Management related functions
         arrow::Status AddTransactionBatch(vector<row>&, int, int offset = 0);
         void UpdateAllGraphs(vector<row>&, int number_trans, int offset = 0);
-        void UpdateBuffers(vector<row>, int, int offset = 0);
-        void ClearBuffers(bool debug = false); 
-        // creates from remote buffer
-        arrow::Status CreateArrowGraphV1(arrow::MemoryPool*, bool debug = false);
         // creates from native graph
         arrow::Status CreateArrowGraph(arrow::MemoryPool*, bool debug = false);
         arrow::Status CreateRemoteArrowGraph(arrow::MemoryPool *, int index, bool is_normal, bool debug = false);
 
-        // void ProcessBatch(vector<row>& transactions, int number_trans, int offset, int num_threads, int32_t* bins, bool real_time);
         void ProcessBatch(vector<row>& transactions, int number_trans, int offset, int num_threads, int32_t* sg_bins, int32_t* ce_bins);
 
         // Algorithm functions
@@ -255,13 +248,6 @@ class GraphManager
         void ExtractArrowData(vector<u_int64_t> &arrow_indices, vector<ArrowPointers> &arrow_pointers
             , bool reverse_graph=false);
 
-        void CreateSharedArrowData(bool reverse_graph=false);
-        // Need two equivalent functions to "ScanArrowTableRaw" & "IntersecArrowTable" for gRPC
-        // Note: May only need one. The data is being copied either way, so it's not possible to
-        //      do in-place set intersection/filtering!
-        // Also need extra functions for algorithms with gRPC?! NO, leads to many problems
-        // Reason: extra if else conditions for different methods
-        // Trying to keep all the same inputs. Will use same offset indexing to data traversal
         // For client side
         void ScanArrowTableGRPC(u_int64_t index, u_int64_t vertex, int64_t trans_time
             , long min_time, bool find_next, vector<u_int64_t>& result, bool exact_time_window=true
@@ -273,18 +259,17 @@ class GraphManager
             , long min_time, bool find_next, vector<u_int64_t>& other, unordered_set<u_int64_t>& result
         );
         // For server side
+        void CreateSharedArrowData(bool reverse_graph=false);
         // Scans the static (shared) arrow tables
         static void ScanSharedTableFast(u_int64_t index, u_int64_t vertex, bool find_next,
             tf_grpc_cache::CacheReplyFast* response);
         static void ScanSharedTable(u_int64_t index, u_int64_t vertex, bool find_next,
             tf_grpc_cache::CacheReply* response);
-        
         static arrow::Status InitializeCacheServer(const char* grpc_address, bool use_async);
         static arrow::Status ShutdownServer();
 
         // Debug functions
         void PrintGraphs();
-        void PrintBuffers();
         void PrintArrowSize();
         
         vector<std::unordered_map<u_int64_t, u_int64_t>> cache_count;
